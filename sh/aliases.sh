@@ -3,6 +3,7 @@
 alias vim=nvim
 alias nvimconfig='nvim "$DOTFILES_DIR/config/nvim/init.lua"'
 alias dotfiles='cd "$DOTFILES_DIR"'
+alias opencode-work='"${HARNESS_DIR:-$HOME/Projects/harness}/bin/opencode-work"'
 
 alias k=kubectl
 alias ktx=kubectx

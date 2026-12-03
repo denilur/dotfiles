@@ -14,12 +14,16 @@ main() {
     symlink "$CONFIG_DIR/yazi" "$XDG_CONFIG/yazi"
     symlink "$CONFIG_DIR/lazygit/config.yml" "$XDG_CONFIG/lazygit/config.yml"
     symlink "$CONFIG_DIR/worktrunk/config.toml" "$XDG_CONFIG/worktrunk/config.toml"
+    bash "$DOTFILES_DIR/sh/setup/link-herdr.sh"
+    symlink "$CONFIG_DIR/opencode/plugins/tmux-bell/tui.ts" "$XDG_CONFIG/opencode/plugins/tmux-bell/tui.ts"
+    if is_mac; then
+        symlink "$CONFIG_DIR/launchagents/dev.dotfiles.lazycodex-update.plist" "$HOME/Library/LaunchAgents/dev.dotfiles.lazycodex-update.plist"
+    fi
 
     # tmux >= 3.1 reads ~/.config/tmux/tmux.conf only when ~/.tmux.conf is absent.
     symlink "$CONFIG_DIR/tmux/tmux.conf" "$XDG_CONFIG/tmux/tmux.conf"
     symlink "$CONFIG_DIR/tmux/theme-dark.conf" "$XDG_CONFIG/tmux/theme-dark.conf"
     symlink "$CONFIG_DIR/tmux/theme-light.conf" "$XDG_CONFIG/tmux/theme-light.conf"
-    symlink "$CONFIG_DIR/tmux/theme-watch.sh" "$XDG_CONFIG/tmux/theme-watch.sh"
     local legacy
     for legacy in .tmux.conf .tmux-theme-dark.conf .tmux-theme-light.conf .tmux-theme-watch.sh; do
         if [ -L "$HOME/$legacy" ]; then

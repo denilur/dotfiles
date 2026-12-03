@@ -1,10 +1,9 @@
-# Ghostty — IlyasYOY Monochrome (dark/light), synced with Neovim ilyasyoy-mono and tmux
+# Ghostty — IlyasYOY Monochrome, synced with Neovim ilyasyoy-mono and tmux
 # Reload: Cmd+Shift+,  |  Docs: https://ghostty.org/docs/config
 
-# ── Theme (follows macOS Appearance) ──────────────────────────────────────────
-theme = dark:ilyasyoy-mono-dark,light:ilyasyoy-mono-light
-
-window-theme = auto
+# ── Theme ────────────────────────────────────────────────────────────────────
+theme = ilyasyoy-mono-dark
+window-theme = dark
 
 # ── Font ──────────────────────────────────────────────────────────────────────
 font-family = JetBrainsMono Nerd Font
@@ -28,7 +27,6 @@ tab-inherit-working-directory = true
 split-inherit-working-directory = true
 window-inherit-font-size = true
 
-# native: required for reliable light/dark switching (transparent breaks it on 1.3.x)
 macos-titlebar-style = native
 macos-option-as-alt = true
 macos-window-shadow = true
@@ -38,6 +36,9 @@ cursor-style-blink = true
 
 # ── Splits & focus ────────────────────────────────────────────────────────────
 unfocused-split-opacity = 0.90
+
+# Play the macOS alert sound when tmux forwards a terminal bell.
+bell-features = system
 
 # ── Scrollback & mouse ────────────────────────────────────────────────────────
 scrollback-limit = 104857600

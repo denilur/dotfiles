@@ -16,7 +16,7 @@ Existing files replaced by links are moved to `~/.dotfiles-backup/<timestamp>/`.
 ## Update
 
 ```bash
-make update     # git pull, brew bundle + upgrade, tmux plugins, vim.pack + treesitter
+make update     # git pull, brew bundle + upgrade, tmux plugins, restore Neovim plugin lockfile
 ```
 
 ## Check
@@ -36,6 +36,8 @@ make format     # stylua
 | `config/yazi` | `~/.config/yazi` |
 | `config/lazygit/config.yml` | `~/.config/lazygit/config.yml` |
 | `config/worktrunk/config.toml` | `~/.config/worktrunk/config.toml` |
+| `config/herdr/config.toml` | `~/.config/herdr/config.toml` |
+| `config/herdr-app/` | Settings, layouts, themes, and custom mod directories in `~/.config/herdr-app/` |
 | `config/git/config`, `config/git/ignore` | `~/.config/git/` |
 | `config/golangci.yml` | `~/.golangci.yml` (fallback for projects without own config) |
 | `sh/{exports,aliases,helpers}.sh` | sourced from `~/.zshrc` |
@@ -47,6 +49,7 @@ make format     # stylua
 - `~/.gitconfig` — `[user]` only. Git reads it after `~/.config/git/config`, so it wins on conflicts.
 - `~/.zshrc` — oh-my-zsh, work env (GOPROXY etc.). Dotfiles add only the
   `# >>> dotfiles >>>` block.
+- Herdr keeps session state, logs, sockets, and bundled defaults in its local configuration directories. Generated editor files inside linked app mods are ignored.
 
 ## Secrets
 
@@ -59,6 +62,20 @@ Kept in macOS Keychain, never in files:
   Rotate: `printf "protocol=https\nhost=HOST\n\n" | git credential reject`, then the next
   `git fetch` asks for the new token.
 
+## Theme
+
+Neovim (`vim` in the shell) uses Alabaster; switch variants with
+`:set background=light` or `:set background=dark`. Ghostty and tmux use the dark
+IlyasYOY Monochrome palette. For a light palette, source
+`~/.config/tmux/theme-light.conf` in tmux, or set `theme = ilyasyoy-mono-light`
+and `window-theme = light` in Ghostty's `~/.config/ghostty/local.conf`.
+
+## Coding agents
+
+Use `opencode` for personal projects and `opencode-work` for the work profile
+from the `harness` checkout (`HARNESS_DIR` defaults to `~/Projects/harness`).
+For Codex CLI reviews, use `codex --profile review` for read-only access.
+
 ## Shell helpers
 
 - `tms` — fzf tmux session picker; type a new name to create one.
@@ -67,9 +84,42 @@ Kept in macOS Keychain, never in files:
 
 ## tmux
 
-Prefix `C-a`. Splits: `|` / `-`. Panes: `C-h/j/k/l` (shared with Neovim via
-vim-tmux-navigator), resize `prefix H/J/K/L`. `prefix a` — Claude Code
+Prefix `C-a`. Splits: `|` / `-`. Panes: `C-h/j/k/l`, resize `prefix H/J/K/L`.
+`prefix a` — Claude Code
 (`--continue`) in a right split, `prefix A` — new Claude session.
+
+### Agent completion bells
+
+When a background tmux window rings, tmux forwards the bell to the terminal
+and shows a message. The bell icon marks the last background tab that rang in
+the session and clears when you visit it. The Ghostty config plays the macOS
+alert sound on a bell. To ring when Codex finishes a response, add
+these keys under `[tui]` in `~/.codex/config.toml`.
+
+```toml
+notifications = ["agent-turn-complete"]
+notification_method = "bel"
+notification_condition = "always"
+```
+
+For Claude Code, append this object to the `hooks.Stop` array in
+`~/.claude/settings.json`. Create the array if needed. The hook emits BEL in
+interactive tmux sessions.
+
+```json
+{
+  "hooks": [
+    {
+      "type": "command",
+      "command": "if [ -n \"${TMUX:-}\" ]; then printf '%s\\n' '{\"terminalSequence\":\"\\u0007\"}'; fi"
+    }
+  ]
+}
+```
+
+OpenCode 2 loads the tmux bell plugin installed by `make link`. Reopen its
+terminal interface after linking. The plugin rings when the session shown in
+that OpenCode instance finishes a response successfully.
 
 ## Git worktrees
 

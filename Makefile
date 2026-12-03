@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 
-LUA_FILES := $(shell git ls-files --cached --others --exclude-standard -- '*.lua')
-SH_SCRIPTS := $(shell git ls-files --cached --others --exclude-standard -- 'sh/setup/*.sh' 'config/tmux/*.sh')
+LUA_FILES := $(wildcard $(shell git ls-files --cached --others --exclude-standard -- '*.lua'))
+SH_SCRIPTS := $(shell git ls-files --cached --others --exclude-standard -- 'sh/setup/*.sh')
 SH_FRAGMENTS := sh/exports.sh sh/aliases.sh sh/helpers.sh
 
 TPM_DIR := $(HOME)/.config/tmux/plugins/tpm
@@ -18,9 +18,8 @@ update:
 	brew update
 	brew bundle install --file=Brewfile
 	brew upgrade
-	$(MAKE) link tmux-plugins
+	$(MAKE) link tmux-plugins nvim-plugins
 	"$(TPM_DIR)/bin/update_plugins" all
-	nvim --headless -c 'lua vim.pack.update(nil, { force = true })' -c 'TSUpdate' -c 'qa'
 
 brew:
 	brew bundle install --file=Brewfile
@@ -35,9 +34,9 @@ tmux-plugins:
 	@[ -d "$(TPM_DIR)" ] || git clone --depth 1 https://github.com/tmux-plugins/tpm "$(TPM_DIR)"
 	"$(TPM_DIR)/bin/install_plugins"
 
-## nvim-plugins: install plugins pinned in nvim-pack-lock.json
+## nvim-plugins: restore plugins pinned in lazy-lock.json
 nvim-plugins:
-	nvim --headless -c 'qa'
+	nvim --headless '+Lazy! restore' +qa
 
 ## macos: opt-in macOS defaults (key repeat, Finder, Dock)
 macos:
@@ -53,10 +52,13 @@ check-shell:
 	shellcheck -x $(SH_SCRIPTS)
 	shellcheck -s bash $(SH_FRAGMENTS)
 
-## check-nvim: start the real config headless and fail on any startup error
+## check-nvim: verify headless startup, colorscheme and Go configuration
 check-nvim:
-	nvim --headless -c 'lua if #vim.v.errmsg > 0 then print(vim.v.errmsg) vim.cmd.cquit() end' -c 'qa' 2>&1 \
-		| tee /dev/stderr | (! grep -qE 'E[0-9]+:|Error')
+	@set -o pipefail; nvim --headless \
+		-c 'lua assert(vim.g.colors_name == "alabaster", "Alabaster did not load")' \
+		-c 'lua assert(LazyVim.opts("nvim-lspconfig").servers.gopls, "Go extra did not load")' \
+		-c 'lua if vim.v.errmsg ~= "" then vim.cmd.cquit() end' -c 'qa' 2>&1 \
+		| awk '{ print } /E[0-9]+:|Error/ { failed = 1 } END { exit failed }'
 
 format:
 	stylua $(LUA_FILES)

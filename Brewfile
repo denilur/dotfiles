@@ -26,6 +26,7 @@ brew "lua-language-server"
 brew "tree-sitter-cli"
 
 # go / backend
+brew "go"
 brew "buf"
 brew "golang-migrate"
 brew "golangci-lint"
