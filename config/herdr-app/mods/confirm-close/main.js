@@ -7,6 +7,7 @@ import { run, props, closeOverlay, theme } from "herdr";
 
 export default class Confirm extends View {
   init(_props, cx) {
+    this.confirm = true;
     this.handle = cx.focus_handle();
     this.handle.focus();
   }
@@ -20,14 +21,24 @@ export default class Confirm extends View {
   render(cx) {
     const t = theme();
     const p = props() ?? {};
+    const cancel = () => closeOverlay(p.overlay);
     const button = (id, label, bg, fg, onClick) =>
-      h_flex().id(id).h(32).px(14).items_center().rounded(8).border_1().border_color(id === "no" ? t.input : bg).bg(bg).text_color(fg).cursor_pointer().hover((s) => s.opacity(0.88)).on_click(onClick).child(label);
+      h_flex().id(id).h(32).px(14).items_center().rounded(8).border_1()
+        .border_color((id === "yes") === this.confirm ? t.accent : id === "no" ? t.input : bg)
+        .bg(bg).text_color(fg).cursor_pointer().hover((s) => s.opacity(0.88)).on_click(onClick).child(label);
     return v_flex()
       .id("confirm")
       .track_focus(this.handle)
       .on_key_down((e, cx) => {
-        if (e.key === "enter" || e.keystroke === "y") this.yes();
-        else if (e.key === "escape") closeOverlay(props().overlay);
+        if (["left", "up", "ctrl-h", "ctrl-k"].includes(e.keystroke)) {
+          this.confirm = false;
+          cx.notify();
+        } else if (["right", "down", "ctrl-j", "ctrl-l"].includes(e.keystroke)) {
+          this.confirm = true;
+          cx.notify();
+        } else if (e.key === "enter") this.confirm ? this.yes() : cancel();
+        else if (e.keystroke === "y") this.yes();
+        else if (e.key === "escape") cancel();
         else return;
         cx.stop_propagation();
       })
@@ -45,7 +56,7 @@ export default class Confirm extends View {
           .justify_end()
           .gap(8)
           .text_size(12)
-          .child(button("no", "Cancel", t.raised, t.foreground, () => closeOverlay(props().overlay)))
+          .child(button("no", "Cancel", t.raised, t.foreground, cancel))
           .child(button("yes", "Confirm", t.solid, t.solid_foreground, () => this.yes())),
       );
   }

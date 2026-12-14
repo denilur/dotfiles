@@ -1,6 +1,6 @@
 import { div, svg } from "gpui-kit";
 import { Input, InputState, ScrollHandle, h_flex, v_flex } from "gpui-base";
-import { agents, closeOverlay, focused, props, run, theme } from "herdr";
+import { agents, closeOverlay, focused, openOverlay, props, run, theme } from "herdr";
 import { agentIcon } from "./agent-icon.js";
 import { pixelStatus } from "./pixel-status.js";
 
@@ -11,6 +11,13 @@ export class AgentPicker {
   constructor(cx) {
     this.handle = cx.focus_handle();
     this.scroll = ScrollHandle.new();
+    cx.bind_keys([
+      ...["h", "j", "k", "l"].map(key => ({
+        keystroke: `ctrl-${key}`, context: "AgentPicker",
+        action: key === "h" || key === "k" ? "agent_picker_prev" : "agent_picker_next",
+      })),
+      { keystroke: "ctrl-d", context: "AgentPicker", action: "agent_picker_close_selected" },
+    ]);
     this.selected = focused()?.agent ?? null;
     this.input = InputState.new({ placeholder: "Search agents, tabs or spaces…" });
     this.input.on("change", (_event, cx) => {
@@ -52,28 +59,47 @@ export class AgentPicker {
     run("agent.focus", { terminal: row.agent.address });
   }
 
+  confirmClose(row, cx) {
+    cx.stop_propagation();
+    if (!row) return;
+    this.close();
+    openOverlay({ mod: "confirm-close", kind: "dialog", width: 330, height: 150, props: {
+      title: "Close agent?", detail: `This ends ${row.title} and its dependent sub-agents.`,
+      command: { name: "terminal.kill", args: { terminal: row.agent.address } },
+    } });
+  }
+
+  move(step, rows, cx) {
+    cx.stop_propagation();
+    if (!rows.length) return;
+    const next = (this.index(rows) + step + rows.length) % rows.length;
+    this.selected = rows[next].agent.address;
+    this.scroll.scroll_to_item(next);
+    cx.notify();
+  }
+
   render() {
     const t = theme();
     const rows = this.rows();
     const selected = this.index(rows);
 
     return v_flex().id("agent-picker").track_focus(this.handle)
+      .key_context("AgentPicker")
+      .on_action("agent_picker_prev", (_e, cx) => this.move(-1, rows, cx))
+      .on_action("agent_picker_next", (_e, cx) => this.move(1, rows, cx))
+      .on_action("agent_picker_close_selected", (_e, cx) => this.confirmClose(rows[selected], cx))
       .w_full().min_h(0).p(18).gap(10).bg(t.popover).text_size(13)
       .on_key_down((event, cx) => {
         if (event.key === "escape") {
           cx.stop_propagation();
           this.close();
-        } else if (rows.length && (event.key === "up" || event.key === "down")) {
-          const step = event.key === "up" ? -1 : 1;
-          const next = (selected + step + rows.length) % rows.length;
-          this.selected = rows[next].agent.address;
-          this.scroll.scroll_to_item(next);
-          cx.stop_propagation();
-          cx.notify();
+        } else if (event.key === "up" || event.key === "down") {
+          this.move(event.key === "up" ? -1 : 1, rows, cx);
         }
       })
       .child(h_flex().items_center()
         .child(div().flex_1().text_size(15).font_semibold().text_color(t.foreground).child("Switch agent"))
+        .when(Boolean(rows.length), el => el.child(div().text_size(11).text_color(t.dim).child("Ctrl+D close agent")))
         .child(div().id("agent-picker-esc").px(6).py(2).rounded(5).text_size(11).text_color(t.dim)
           .cursor_pointer().hover(s => s.bg(t.hover).text_color(t.foreground)).on_click(() => this.close()).child("Esc")))
       .child(h_flex().h(36).flex_none().px(10).gap(8).items_center().rounded(9)
