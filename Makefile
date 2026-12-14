@@ -34,9 +34,9 @@ tmux-plugins:
 	@[ -d "$(TPM_DIR)" ] || git clone --depth 1 https://github.com/tmux-plugins/tpm "$(TPM_DIR)"
 	"$(TPM_DIR)/bin/install_plugins"
 
-## nvim-plugins: restore plugins pinned in lazy-lock.json
+## nvim-plugins: install plugins pinned in nvim-pack-lock.json
 nvim-plugins:
-	nvim --headless '+Lazy! restore' +qa
+	nvim --headless -c 'qa'
 
 ## macos: opt-in macOS defaults (key repeat, Finder, Dock)
 macos:
@@ -52,11 +52,13 @@ check-shell:
 	shellcheck -x $(SH_SCRIPTS)
 	shellcheck -s bash $(SH_FRAGMENTS)
 
-## check-nvim: verify headless startup, colorscheme and Go configuration
+## check-nvim: verify headless startup, colorscheme, Go and Markdown configuration
 check-nvim:
 	@set -o pipefail; nvim --headless \
 		-c 'lua assert(vim.g.colors_name == "alabaster", "Alabaster did not load")' \
-		-c 'lua assert(LazyVim.opts("nvim-lspconfig").servers.gopls, "Go extra did not load")' \
+		-c 'lua assert(vim.lsp.is_enabled("gopls"), "gopls is not enabled")' \
+		-c 'edit config/nvim/README.md' \
+		-c 'lua dofile("tests/nvim-markdown.lua")' \
 		-c 'lua if vim.v.errmsg ~= "" then vim.cmd.cquit() end' -c 'qa' 2>&1 \
 		| awk '{ print } /E[0-9]+:|Error/ { failed = 1 } END { exit failed }'
 
