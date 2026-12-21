@@ -16,9 +16,6 @@ main() {
     symlink "$CONFIG_DIR/worktrunk/config.toml" "$XDG_CONFIG/worktrunk/config.toml"
     bash "$DOTFILES_DIR/sh/setup/link-herdr.sh"
     symlink "$CONFIG_DIR/opencode/plugins/tmux-bell/tui.ts" "$XDG_CONFIG/opencode/plugins/tmux-bell/tui.ts"
-    if is_mac; then
-        symlink "$CONFIG_DIR/launchagents/dev.dotfiles.lazycodex-update.plist" "$HOME/Library/LaunchAgents/dev.dotfiles.lazycodex-update.plist"
-    fi
 
     # tmux >= 3.1 reads ~/.config/tmux/tmux.conf only when ~/.tmux.conf is absent.
     symlink "$CONFIG_DIR/tmux/tmux.conf" "$XDG_CONFIG/tmux/tmux.conf"

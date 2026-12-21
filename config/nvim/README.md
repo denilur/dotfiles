@@ -23,6 +23,19 @@ fzf-lua, oil (`-`), yazi (`//`), gitsigns, treesitter (+textobjects, context),
 which-key, lualine, mason, nvim-dap (+go), render-markdown, grpc-nvim,
 vim-surround, vim-tmux-navigator, Alabaster.
 
+Markdown renders inline and wraps long lines at word boundaries without changing the file.
+
+For Unicode Mermaid previews, install the pinned renderer once:
+
+```sh
+npm ci --ignore-scripts --prefix "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/mermaid"
+```
+
+In Normal mode, `mermaid` fences render inline automatically. Move the cursor
+into a fence to reveal its source. Without the renderer, or if a diagram cannot
+be rendered, the source stays visible. Rendering is local, with no browser.
+Diagram support follows [beautiful-mermaid](https://github.com/lukilabs/beautiful-mermaid).
+
 ## Theme
 
 [Alabaster](https://github.com/p00f/alabaster.nvim) uses Neovim's `background`.
